@@ -8,7 +8,6 @@ const CZ = typeof module !== "undefined" && module.exports ? require("./cloze.js
 
 const CHAPTERS = [
   {ch: 1, title: "Sets"},
-  {ch: 3, title: "Counting"},
   {ch: 4, title: "Direct Proof"},
   {ch: 5, title: "Contrapositive Proof"},
   {ch: 6, title: "Proof by Contradiction"},
@@ -35,9 +34,6 @@ const RAW = [
     "Suppose A and B are sets. The difference of A and B is the set || <<!A − B = {x : x ∈ A and x ∉ B} ;; {x : x ∈ A and x ∉ B}>>."],
   ["1.6", 1, "complement", "Definition 1.6",
     "Let A be a set with a universal set U. The complement of A, denoted Ā, is the set || Ā = <<!U − A>>."],
-
-  ["3.2", 3, "n choose k", "Definition 3.2",
-    "If n and k are integers, then $\\binom{n}{k}$ denotes || <<the number of subsets>> that can be made by <<choosing k elements>> from <<an n-element set ;; a set of n elements ;; a set with n elements>>."],
 
   ["4.1", 4, "even", "Section 4.2 handout",
     "An <<integer n>> is even if || <<!n = 2a>> <<~for some integer a ∈ ℤ ;; for some integer a ;; for some a ∈ ℤ>>."],

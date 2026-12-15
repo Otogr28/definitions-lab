@@ -11,7 +11,7 @@
 :root{
   color-scheme:light;
   --bg:#ffffff; --panel:#ffffff; --panel2:#f5f5f4; --raise:#e4e4e1;
-  --ink:#141414; --ink2:#4d4d4a; --muted:#8a8a86; --line:#e4e4e1;
+  --ink:#141414; --ink2:#4d4d4a; --muted:#555551; --line:#e4e4e1;
   --grid:#e7e7e4;
   --red:#e0443e; --violet:#7b5bd6; --amber:#e08a00; --green:#2a9d4b;
   --blue:#2f6fed; --orange:#f06a2b;
@@ -30,7 +30,7 @@
   :root:not([data-theme="light"]){
     color-scheme:dark;
     --bg:#111111; --panel:#1b1b1b; --panel2:#242424; --raise:#0a0a0a;
-    --ink:#f5f5f3; --ink2:#c4c4c0; --muted:#8d8d89; --line:#333331;
+    --ink:#f5f5f3; --ink2:#c4c4c0; --muted:#b0b0ac; --line:#333331;
     --grid:#2e2e2c;
     --red:#ff6a63; --violet:#a58cf0; --amber:#ffb020; --green:#47c46a;
     --blue:#5b8ff9; --orange:#ff8a52;
@@ -45,7 +45,7 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#111111; --panel:#1b1b1b; --panel2:#242424; --raise:#0a0a0a;
-  --ink:#f5f5f3; --ink2:#c4c4c0; --muted:#8d8d89; --line:#333331;
+  --ink:#f5f5f3; --ink2:#c4c4c0; --muted:#b0b0ac; --line:#333331;
   --grid:#2e2e2c;
   --red:#ff6a63; --violet:#a58cf0; --amber:#ffb020; --green:#47c46a;
   --blue:#5b8ff9; --orange:#ff8a52;
@@ -195,14 +195,14 @@ textarea{min-height:6.2em;resize:vertical;line-height:1.5}
   border:2px dashed var(--muted);display:grid;place-items:center;font-size:calc(17px * var(--s,1));font-weight:800;color:transparent}
 .card[aria-pressed="true"]{border-color:var(--ink)}
 .card[aria-pressed="true"] .tick{border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
-.card[aria-pressed="false"] h3,.card[aria-pressed="false"] p{color:var(--muted)}
+.card[aria-pressed="false"]{border-style:dashed;border-color:var(--muted)}
 .picks{display:grid;gap:4px;margin:6px 0 20px}
 .picks h3.sec{font-size:calc(18px * var(--s,1));margin:18px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{font:inherit;font-size:calc(16px * var(--s,1));font-weight:700;padding:calc(6px * var(--s,1)) calc(14px * var(--s,1));border-radius:999px;cursor:pointer;
   display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
 .chip .ck{font-weight:800}
-.chip[aria-pressed="false"]{background:var(--panel);color:var(--muted);border:2px dashed var(--muted)}
+.chip[aria-pressed="false"]{background:var(--panel);color:var(--ink);border:2px dashed var(--ink)}
 .chip[aria-pressed="false"] .ck{visibility:hidden}
 
 /* ================================================================ practice */
@@ -249,11 +249,11 @@ input.blank:focus{border:2px solid var(--ink);background:var(--panel);outline-of
 .row .t{font-weight:800;font-size:calc(18px * var(--s,1))}
 .row .d{font-size:calc(15.5px * var(--s,1));color:var(--ink2);line-height:1.6}
 .row .d .cutmark{color:var(--muted);font-weight:800;margin:0 4px}
-.row.off .t,.row.off .d{color:var(--muted)}
+.row.off{border-style:dashed;border-color:var(--muted)}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .sw{font:inherit;font-size:calc(14px * var(--s,1));font-weight:800;width:calc(62px * var(--s,1));padding:calc(6px * var(--s,1)) 0;border-radius:999px;cursor:pointer;
   border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
-.sw[aria-checked="false"]{background:var(--panel);color:var(--muted);border:2px dashed var(--muted)}
+.sw[aria-checked="false"]{background:var(--panel);color:var(--ink);border:2px dashed var(--ink)}
 @media (max-width:620px){.row{grid-template-columns:auto minmax(0,1fr)}.row .acts{grid-column:1 / -1;justify-content:flex-start}}
 
 /* ==================================================================== edit */
