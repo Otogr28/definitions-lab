@@ -196,6 +196,14 @@ textarea{min-height:6.2em;resize:vertical;line-height:1.5}
 .card[aria-pressed="true"]{border-color:var(--ink)}
 .card[aria-pressed="true"] .tick{border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
 .card[aria-pressed="false"] h3,.card[aria-pressed="false"] p{color:var(--muted)}
+.picks{display:grid;gap:4px;margin:6px 0 20px}
+.picks h3.sec{font-size:calc(18px * var(--s,1));margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:inherit;font-size:calc(16px * var(--s,1));font-weight:700;padding:calc(6px * var(--s,1)) calc(14px * var(--s,1));border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
+.chip .ck{font-weight:800}
+.chip[aria-pressed="false"]{background:var(--panel);color:var(--muted);border:2px dashed var(--muted)}
+.chip[aria-pressed="false"] .ck{visibility:hidden}
 
 /* ================================================================ practice */
 .ptop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}

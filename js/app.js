@@ -73,12 +73,15 @@ function drawHome() {
     h("header", {class: "hero"},
       h("p", {class: "kicker"}, "MAT 231"),
       h("h1", null, "Definitions"),
-      h("p", {class: "lede"}, "Pick chapters and a level.")),
+      h("p", {class: "lede"}, "Pick chapters or single definitions, and a level.")),
     h("div", {class: "setup"},
       h("div", {class: "seg", role: "group", "aria-label": "level"}, LEVELS.map((name, i) =>
         h("button", {type: "button", "aria-pressed": String(S.level === i),
           onclick: () => { S.level = i; Store.save(); drawHome(); }}, name))),
-      h("div", {class: "bar center"}, start, h("span", {class: "count"}, on.length + " / " + all.length))),
+      h("div", {class: "bar center"}, start, h("span", {class: "count"}, on.length + " / " + all.length)),
+      h("div", {class: "bar center"},
+        h("button", {class: "btn small", type: "button", onclick: () => { S.off = {}; Store.save(); drawHome(); }}, "All"),
+        h("button", {class: "btn small", type: "button", onclick: () => { for (const d of all) S.off[d.id] = 1; Store.save(); drawHome(); }}, "None"))),
     h("div", {class: "cards"}, groups.map(g => {
       const mine = all.filter(d => d.ch === g.key), n = mine.filter(d => !S.off[d.id]).length;
       return h("button", {class: "card", type: "button", "aria-pressed": String(n > 0),
@@ -87,6 +90,17 @@ function drawHome() {
         h("span", {class: "secs"}, g.kick),
         h("h3", null, g.title),
         h("p", null, n + " / " + mine.length));
+    })),
+    h("div", {class: "picks"}, groups.map(g => {
+      const list = all.filter(d => d.ch === g.key);
+      return list.length ? h("div", {class: "pickgroup", role: "group", "aria-label": g.title},
+        h("h3", {class: "sec"}, (g.key === "mine" ? "" : g.key + " · ") + g.title),
+        h("div", {class: "chips"}, list.map(d => {
+          const sel = !S.off[d.id];
+          return h("button", {class: "chip", type: "button", "aria-pressed": String(sel),
+            onclick: () => { if (sel) S.off[d.id] = 1; else delete S.off[d.id]; Store.save(); drawHome(); }},
+            h("span", {class: "ck", "aria-hidden": "true"}, "✓"), d.term);
+        }))) : null;
     })));
 }
 
