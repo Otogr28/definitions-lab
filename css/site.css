@@ -203,7 +203,7 @@ textarea{min-height:6.2em;resize:vertical;line-height:1.5}
   display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
 .chip .ck{font-weight:800}
 .chip[aria-pressed="false"]{background:var(--panel);color:var(--ink);border:2px dashed var(--ink)}
-.chip[aria-pressed="false"] .ck{visibility:hidden}
+.chip[aria-pressed="false"] .ck{display:none}
 
 /* ================================================================ practice */
 .ptop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}
