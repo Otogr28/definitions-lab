@@ -3,7 +3,7 @@
    The five views: colour vision, home, practice, definitions, edit.
    =========================================================================== */
 
-const VIEWS = ["start", "home", "practice", "defs", "edit"];
+const VIEWS = ["start", "home", "practice", "read", "defs", "edit"];
 const LEVELS = ["Easy", "Medium", "Hard", "Extreme"];
 const S = Store.get();
 let session = null;          /* the practice run */
@@ -31,9 +31,11 @@ function show(view) {
   for (const v of VIEWS) $("v-" + v).classList.toggle("hidden", v !== view);
   $("tab-home").toggleAttribute("aria-current", false);
   $("tab-defs").toggleAttribute("aria-current", false);
+  $("tab-read").toggleAttribute("aria-current", false);
+  if (view === "read") $("tab-read").setAttribute("aria-current", "page");
   if (view === "home" || view === "practice") $("tab-home").setAttribute("aria-current", "page");
   if (view === "defs" || view === "edit") $("tab-defs").setAttribute("aria-current", "page");
-  ({start: drawStart, home: drawHome, practice: drawCard, defs: drawDefs, edit: drawEdit})[view]();
+  ({start: drawStart, home: drawHome, practice: drawCard, read: drawRead, defs: drawDefs, edit: drawEdit})[view]();
   window.scrollTo({top: 0, behavior: "auto"});
 }
 
@@ -247,6 +249,22 @@ function drawCard() {
   paint();
   const first = area || inputs.find(Boolean);
   if (first) first.focus();
+}
+
+/* ================================================================= read */
+function drawRead() {
+  const all = Store.all();
+  const groups = DATA.CHAPTERS.map(c => ({key: c.ch, title: c.ch + " · " + c.title}));
+  groups.push({key: "mine", title: "My definitions"});
+  $("v-read").replaceChildren(
+    h("h2", {class: "title"}, "Definitions"),
+    ...groups.map(g => {
+      const list = all.filter(d => d.ch === g.key);
+      return list.length ? [h("h3", {class: "sec"}, g.title), list.map(d =>
+        h("article", {class: "entry"},
+          h("div", {class: "et"}, h("span", null, d.term), d.ref ? h("span", {class: "er"}, d.ref) : null),
+          h("p", null, d.segs.map(s => rich(s.text)))))] : [];
+    }).flat(Infinity));
 }
 
 /* ========================================================== definitions */
