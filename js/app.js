@@ -1,13 +1,12 @@
 "use strict";
 /* ===========================================================================
-   The five views: colour vision, home, practice, definitions, edit.
+   The views: colour vision, home, practice, read.
    =========================================================================== */
 
-const VIEWS = ["start", "home", "practice", "read", "defs", "edit"];
+const VIEWS = ["start", "home", "practice", "read"];
 const LEVELS = ["Easy", "Medium", "Hard", "Extreme"];
 const S = Store.get();
 let session = null;          /* the practice run */
-let editing = null;          /* the definition being edited */
 
 const say = (t) => { $("live").textContent = ""; setTimeout(() => { $("live").textContent = t; }, 30); };
 const chapterOf = (d) => DATA.CHAPTERS.find(c => c.ch === d.ch);
@@ -30,12 +29,10 @@ function show(view) {
   if (!S.cvd) view = "start";
   for (const v of VIEWS) $("v-" + v).classList.toggle("hidden", v !== view);
   $("tab-home").toggleAttribute("aria-current", false);
-  $("tab-defs").toggleAttribute("aria-current", false);
   $("tab-read").toggleAttribute("aria-current", false);
   if (view === "read") $("tab-read").setAttribute("aria-current", "page");
   if (view === "home" || view === "practice") $("tab-home").setAttribute("aria-current", "page");
-  if (view === "defs" || view === "edit") $("tab-defs").setAttribute("aria-current", "page");
-  ({start: drawStart, home: drawHome, practice: drawCard, read: drawRead, defs: drawDefs, edit: drawEdit})[view]();
+  ({start: drawStart, home: drawHome, practice: drawCard, read: drawRead})[view]();
   window.scrollTo({top: 0, behavior: "auto"});
 }
 
@@ -265,138 +262,6 @@ function drawRead() {
           h("div", {class: "et"}, h("span", null, d.term), d.ref ? h("span", {class: "er"}, d.ref) : null),
           h("p", null, d.segs.map(s => rich(s.text)))))] : [];
     }).flat(Infinity));
-}
-
-/* ========================================================== definitions */
-function defLine(def) {
-  const out = [];
-  def.segs.forEach((s, i) => {
-    if (i === def.cut) out.push(h("span", {class: "cutmark", title: "start ends here", "aria-label": "cut"}, "✂"));
-    out.push(s.p ? h("span", {class: "pc"}, rich(s.text)) : rich(s.text));
-  });
-  return out;
-}
-
-function drawDefs() {
-  const all = Store.all();
-  const groups = DATA.CHAPTERS.map(c => ({key: c.ch, title: c.ch + " · " + c.title}));
-  groups.push({key: "mine", title: "My definitions"});
-  const box = h("textarea", {class: "hidden", "aria-label": "definitions as text", spellcheck: "false"});
-  const note = h("span", {class: "count"});
-  const row = (d) => {
-    const on = !S.off[d.id], edited = Store.builtin(d.id) && !!S.edits[d.id];
-    return h("div", {class: "row" + (on ? "" : " off")},
-      h("button", {class: "sw", type: "button", role: "switch", "aria-checked": String(on), "aria-label": d.term,
-        onclick: () => { if (on) S.off[d.id] = 1; else delete S.off[d.id]; Store.save(); drawDefs(); }}, on ? "On" : "Off"),
-      h("div", null, h("div", {class: "t"}, d.term), h("div", {class: "d"}, defLine(d))),
-      h("div", {class: "acts"},
-        h("button", {class: "btn small", type: "button", onclick: () => { editing = {def: JSON.parse(JSON.stringify(d)), isNew: false}; show("edit"); }}, "Cut"),
-        edited ? h("button", {class: "btn small", type: "button", onclick: () => { Store.remove(d.id); drawDefs(); }}, "Reset") : null,
-        !Store.builtin(d.id) ? h("button", {class: "btn small", type: "button",
-          onclick: () => { if (confirm("Delete “" + d.term + "”?")) { Store.remove(d.id); drawDefs(); } }}, "Delete") : null));
-  };
-  $("v-defs").replaceChildren(
-    h("h2", {class: "title"}, "Definitions"),
-    h("p", {class: "sub"}, "Switch off, cut, or add your own."),
-    h("div", {class: "bar"},
-      h("button", {class: "btn primary", type: "button", onclick: () => {
-        editing = {def: {id: Store.newId(), ch: "mine", term: "", ref: "", segs: [], cut: 0}, isNew: true}; show("edit"); }}, "New"),
-      h("button", {class: "btn", type: "button", onclick: () => {
-        box.classList.remove("hidden"); box.value = Store.exportJSON(); box.select();
-        if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => { note.textContent = "Copied"; }, () => {});
-      }}, "Export"),
-      h("button", {class: "btn", type: "button", onclick: () => {
-        if (box.classList.contains("hidden") || !box.value.trim()) { box.classList.remove("hidden"); box.value = ""; box.placeholder = "Paste, then Import"; box.focus(); return; }
-        try { const n = Store.importJSON(box.value); drawDefs(); say(n + " added"); }
-        catch (e) { note.textContent = "Not valid"; }
-      }}, "Import"), note),
-    box,
-    ...groups.map(g => {
-      const list = all.filter(d => d.ch === g.key);
-      return list.length ? [h("h3", {class: "sec"}, g.title), list.map(row)] : [];
-    }).flat(Infinity));
-}
-
-/* ================================================================= edit */
-function drawEdit() {
-  if (!editing) { show("defs"); return; }
-  const host = $("v-edit");
-  let def = editing.def, mode = "cut";
-  let {words, cut} = CZ.toWords(def);
-  const term = h("input", {type: "text", id: "e-term", value: def.term, maxlength: "80", autocomplete: "off"});
-  const text = h("textarea", {id: "e-text", spellcheck: "false"});
-  text.value = CZ.fullText(def);
-  const wordsBox = h("div", {class: "words"}), piecesBox = h("div"), note = h("span", {class: "count"});
-  const modeSeg = h("div", {class: "seg", role: "group", "aria-label": "what a tap does"});
-
-  const rebuild = () => { def = CZ.fromWords(def, words, cut); ({words, cut} = CZ.toWords(def)); };
-
-  function paint() {
-    modeSeg.replaceChildren(
-      h("button", {type: "button", "aria-pressed": String(mode === "cut"), onclick: () => { mode = "cut"; paint(); }}, "✂ Start"),
-      h("button", {type: "button", "aria-pressed": String(mode === "blank"), onclick: () => { mode = "blank"; paint(); }}, "▢ Blanks"));
-    wordsBox.replaceChildren();
-    words.forEach((w, i) => {
-      if (i === cut) wordsBox.append(h("span", {class: "scissor", "aria-label": "cut"}, "✂"));
-      wordsBox.append(h("button", {type: "button",
-        class: (i < cut ? "start " : "") + (w.blank ? "blankw " : "") + (w.tight ? "tight" : ""),
-        "aria-pressed": mode === "blank" ? String(w.blank) : null,
-        onclick: () => {
-          if (mode === "cut") {
-            const to = i + 1 === cut ? i : i + 1;
-            /* words the cut moves over stop being blanks */
-            for (let k = cut; k < to; k++) { words[k].blank = false; words[k].src = -1; }
-            cut = to;
-          } else { w.blank = !w.blank; w.src = -2 - i; }
-          rebuild(); paint();
-        }}, w.w));
-    });
-    if (cut === words.length && words.length) wordsBox.append(h("span", {class: "scissor", "aria-label": "cut"}, "✂"));
-    const pcs = def.segs.filter(s => s.p);
-    piecesBox.replaceChildren(...pcs.map(s => h("div", {class: "piece"},
-      h("b", null, s.text),
-      h("input", {type: "text", value: s.alts.join(" ;; "), placeholder: "also accept ;; …", "aria-label": "also accept, for " + s.text,
-        autocomplete: "off", spellcheck: "false",
-        oninput: (e) => { s.alts = e.target.value.split(";;").map(x => x.trim()).filter(Boolean); }}),
-      h("label", {class: "check"}, h("input", {type: "checkbox", checked: s.free,
-        onchange: (e) => { s.free = e.target.checked; }}), "Any position"),
-      h("label", {class: "check"}, h("input", {type: "checkbox", checked: CZ.isCore(s),
-        onchange: (e) => { s.core = e.target.checked; }}), "Always blank"))));
-  }
-
-  let typed = text.value;
-  text.addEventListener("change", () => {
-    if (text.value === typed) return;
-    typed = text.value;
-    def = CZ.fromText({id: def.id, ch: def.ch, term: def.term, ref: def.ref}, text.value);
-    ({words, cut} = CZ.toWords(def));
-    paint();
-  });
-
-  function saveDef() {
-    text.dispatchEvent(new Event("change"));
-    def.term = term.value.trim();
-    if (!def.term) { note.textContent = "Add a term"; term.focus(); return; }
-    if (!CZ.valid(def) || !CZ.bodyPieces(def).length) { note.textContent = "Mark a blank after ✂"; return; }
-    Store.put(def);
-    editing = null;
-    show("defs");
-  }
-
-  host.replaceChildren(
-    h("h2", {class: "title"}, editing.isNew ? "New definition" : "Cut"),
-    h("p", {class: "sub"}, "Tap a word: ✂ ends the start, ▢ makes a blank."),
-    h("div", {class: "panel pad"},
-      h("label", {class: "f", for: "e-term"}, "Term"), term,
-      h("label", {class: "f", for: "e-text"}, "Definition"), text,
-      symbolKeys(() => text)),
-    h("div", {class: "panel pad"}, modeSeg, wordsBox),
-    h("div", {class: "panel pad"}, h("label", {class: "f"}, "Blanks"), piecesBox),
-    h("div", {class: "bar", style: "margin-top:18px"},
-      h("button", {class: "btn primary big", type: "button", onclick: saveDef}, "Save"),
-      h("button", {class: "btn big", type: "button", onclick: () => { editing = null; show("defs"); }}, "Cancel"), note));
-  paint();
-  if (editing.isNew) term.focus();
 }
 
 /* ================================================================= boot */
